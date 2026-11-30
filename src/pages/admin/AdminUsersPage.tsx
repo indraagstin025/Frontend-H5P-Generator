@@ -11,7 +11,7 @@ import {
   ReloadIcon,
   TrashIcon,
 } from '@radix-ui/react-icons';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/authState';
 import { API_BASE_URL } from '../../config/env';
 import {
   formatNetworkError,

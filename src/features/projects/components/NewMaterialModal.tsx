@@ -5,7 +5,7 @@
 import { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import { Cross2Icon, FileTextIcon } from '@radix-ui/react-icons';
-import { useStudio } from '../../../context/StudioContext';
+import { useStudio } from '../../../context/studioState';
 import { UploadDock } from '../../ingest/components/UploadDock';
 import { setPendingFile } from '../../ingest/api/pendingUpload';
 import { createServerProject } from '../../ingest/api/serverIngest';

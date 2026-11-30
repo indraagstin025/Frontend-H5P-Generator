@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/authState';
 import { API_BASE_URL } from '../../config/env';
 import { updateUserProfile, uploadProfileAvatar, type AuthUser } from '../../services/authService';
 import { formatNetworkError } from '../../services/network';
@@ -20,11 +20,8 @@ export function ProfileSettings({ user, onClose }: { user: AuthUser; onClose: ()
   const [preview, setPreview] = useState<string | null>(null);
   useEffect(() => { dialogRef.current?.showModal(); }, []);
   useEffect(() => {
-    if (!file) { setPreview(null); return; }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
+    return () => { if (preview) URL.revokeObjectURL(preview); };
+  }, [preview]);
   const avatar = preview ?? (user.avatarUrl?.startsWith('/api/') ? `${API_BASE_URL.replace(/\/api$/, '')}${user.avatarUrl}` : user.avatarUrl);
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -57,6 +54,6 @@ export function ProfileSettings({ user, onClose }: { user: AuthUser; onClose: ()
       {error && <p role="alert" className="profile-settings-error">{error}</p>}
       <button type="submit" className="profile-settings-save" disabled={saving}>{saving ? 'Menyimpan…' : 'Simpan perubahan'}</button>
     </form>
-    {cropFile && <AvatarCropDialog file={cropFile} onCancel={() => setCropFile(null)} onApply={(cropped) => { setFile(cropped); setCropFile(null); }} />}
+    {cropFile && <AvatarCropDialog file={cropFile} onCancel={() => setCropFile(null)} onApply={(cropped) => { setFile(cropped); setPreview(URL.createObjectURL(cropped)); setCropFile(null); }} />}
   </dialog>;
 }

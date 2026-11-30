@@ -4,7 +4,7 @@
  * aset biner perlu diunggah ulang setelah muat draf.
  */
 import { useCallback, useEffect, useState } from 'react';
-import { useAuth } from '../../../context/AuthContext';
+import { useAuth } from '../../../context/authState';
 import { createProject, uid } from '../../studio/constants/h5pModel';
 import type { Project } from '../../studio/constants/h5pModel';
 import { registerSlideBg } from '../../studio/utils/mediaRegistry';
@@ -146,12 +146,14 @@ export function useProjectStore() {
   const { user } = useAuth();
   const userId = user?.id ?? null;
   const [items, setItems] = useState<StoredProjectMeta[]>(() => loadAllForUser(userId));
+  const [loadedUserId, setLoadedUserId] = useState(userId);
   const [syncState, setSyncState] = useState({ userId, loading: Boolean(userId), error: '' });
 
   // Muat ulang daftar draf lokal milik user aktif ketika akun berganti / logout
-  useEffect(() => {
+  if (loadedUserId !== userId) {
+    setLoadedUserId(userId);
     setItems(loadAllForUser(userId));
-  }, [userId]);
+  }
 
   // Simpan draf lokal ke localStorage ber-scope userId saat items berubah
   useEffect(() => {

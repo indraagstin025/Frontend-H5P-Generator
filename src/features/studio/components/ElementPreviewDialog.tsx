@@ -17,7 +17,7 @@ export function ElementPreviewDialog({ project, slide, element, onClose }: {
     copy.settings.hideSummarySlide = true;
     copy.slides = [{ ...structuredClone(slide), order: 1 }];
     return copy;
-  }, [project, slide, element]);
+  }, [project, slide]);
 
   useEffect(() => {
     const dialog = dialogRef.current;

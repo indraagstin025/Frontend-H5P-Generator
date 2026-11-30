@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type PointerEvent } from '
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { flushSync } from 'react-dom';
 import { ArrowLeftIcon, Cross1Icon, EnvelopeClosedIcon, EyeOpenIcon, EyeClosedIcon } from '@radix-ui/react-icons';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authState';
 import { fetchAuthProviders, getGoogleLoginUrl } from '../services/authService';
 import {
   formatNetworkError,
@@ -23,7 +23,8 @@ export function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [googleEnabled, setGoogleEnabled] = useState(false);
   const [googleChecking, setGoogleChecking] = useState(true);
-  const [oauthExchanging, setOauthExchanging] = useState(false);
+  const [oauthSearch, setOauthSearch] = useState(location.search);
+  const [oauthExchanging, setOauthExchanging] = useState(() => Boolean(new URLSearchParams(location.search).get('oauth_code')));
   const exchangedGoogleCode = useRef<string | null>(null);
 
   const ornamentsRef = useRef<HTMLDivElement>(null);
@@ -40,7 +41,14 @@ export function LoginPage() {
     setEmailLoginOpen(false);
     requestAnimationFrame(() => mobileEmailRef.current?.focus());
   }
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState(() => new URLSearchParams(location.search).get('oauth_error') ?? '');
+  if (oauthSearch !== location.search) {
+    const params = new URLSearchParams(location.search);
+    setOauthSearch(location.search);
+    setOauthExchanging(Boolean(params.get('oauth_code')));
+    if (params.get('oauth_error')) setMessage(params.get('oauth_error')!);
+    else if (params.get('oauth_code')) setMessage('');
+  }
   const [emailError, setEmailError] = useState('');
   const [emailTooltipOpen, setEmailTooltipOpen] = useState(false);
 
@@ -70,15 +78,12 @@ export function LoginPage() {
     window.history.replaceState({}, document.title, location.pathname);
 
     if (oauthError) {
-      setMessage(oauthError);
       return;
     }
 
     if (oauthCode) {
       if (exchangedGoogleCode.current === oauthCode) return;
       exchangedGoogleCode.current = oauthCode;
-      setOauthExchanging(true);
-      setMessage('');
       void loginWithGoogleCode(oauthCode)
         .then((loggedIn) => {
           const target =

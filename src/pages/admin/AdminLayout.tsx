@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { ExitIcon, GearIcon, PersonIcon, PlusIcon, ViewGridIcon } from '@radix-ui/react-icons';
-import { useAuth } from '../../context/AuthContext';
+import { useAuth } from '../../context/authState';
 import { API_BASE_URL } from '../../config/env';
 import { FloatingShapes } from '../../components/UI/FloatingShapes';
 import { ProfileSettings } from '../home/ProfileSettings';

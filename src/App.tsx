@@ -2,7 +2,8 @@ import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-route
 import './App.css';
 import { NetworkBanner } from './components/UI/NetworkBanner';
 import { PageTransition } from './components/UI/PageTransition';
-import { AuthProvider, ProtectedRoute, useAuth } from './context/AuthContext';
+import { AuthProvider, ProtectedRoute } from './context/AuthContext';
+import { useAuth } from './context/authState';
 import { StudioProvider } from './context/StudioContext';
 import { StudioView } from './features/studio/pages/StudioView';
 import { HomePage } from './pages/HomePage';

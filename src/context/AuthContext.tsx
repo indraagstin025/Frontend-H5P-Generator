@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useState,
@@ -10,6 +8,7 @@ import {
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { ApiError } from '../services/api';
 import { subscribeOnlineRecovery } from '../services/network';
+import { AuthContext, useAuth } from './authState';
 import {
   clearAuthSession,
   exchangeGoogleCode,
@@ -22,23 +21,6 @@ import {
   updateUserProfile,
   type AuthUser,
 } from '../services/authService';
-
-interface AuthContextValue {
-  user: AuthUser | null;
-  token: string | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  pendingGeneratedPassword: string | null;
-  login: (email: string, password: string) => Promise<AuthUser>;
-  loginWithGoogleCode: (code: string) => Promise<AuthUser>;
-  register: (input: { email: string; password: string; name: string }) => Promise<AuthUser>;
-  completeProfile: (input: { name: string; birthDate: string; newPassword?: string }) => Promise<AuthUser>;
-  clearPendingPassword: () => void;
-  logout: () => void;
-  refreshUser: () => Promise<AuthUser | null>;
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -54,22 +36,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(nextUser);
   }, []);
 
-  const refreshUser = useCallback(async (): Promise<AuthUser | null> => {
+  const refreshUser = useCallback((): Promise<AuthUser | null> => {
     const activeToken = getAuthToken();
-    if (!activeToken) {
-      setToken(null);
-      setUser(null);
-      setIsLoading(false);
-      return null;
-    }
-
-    try {
-      const freshUser = await fetchCurrentUser();
+    return (activeToken ? fetchCurrentUser() : Promise.resolve(null)).then((freshUser) => {
+      if (!activeToken || !freshUser) {
+        setToken(null);
+        setUser(null);
+        return null;
+      }
       setAuthSession(activeToken, freshUser);
       setToken(activeToken);
       setUser(freshUser);
       return freshUser;
-    } catch (err) {
+    }).catch((err) => {
       if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
         clearAuthSession();
         setToken(null);
@@ -80,16 +59,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const cached = getStoredUser();
       setUser(cached);
       return cached;
-    } finally {
+    }).finally(() => {
       setIsLoading(false);
-    }
+    });
   }, []);
 
   useEffect(() => {
     if (getAuthToken()) {
       void refreshUser();
-    } else {
-      setIsLoading(false);
     }
   }, [refreshUser]);
 
@@ -164,7 +141,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     navigate('/login', { replace: true });
   }, [navigate]);
 
-  const value = useMemo<AuthContextValue>(
+  const value = useMemo(
     () => ({
       user,
       token,
@@ -195,14 +172,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth harus digunakan di dalam AuthProvider.');
-  }
-  return ctx;
 }
 
 export function ProtectedRoute({

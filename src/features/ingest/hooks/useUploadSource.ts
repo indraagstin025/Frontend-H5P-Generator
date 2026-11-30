@@ -49,7 +49,7 @@ export function useUploadSource({ onAccepted, onNotice }: UseUploadSourceParams)
 
   return {
     state: { isDragging, uploadProgress, isValidating },
-    refs: { fileInputRef },
+    fileInputRef,
     actions: {
       acceptFile: (file?: File) => {
         void acceptFile(file);

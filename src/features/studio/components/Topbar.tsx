@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { ArrowLeftIcon, DownloadIcon, EyeOpenIcon } from '@radix-ui/react-icons';
 
 type TopbarProps = {
@@ -27,6 +27,11 @@ export function Topbar({
   onRenameTitle,
 }: TopbarProps) {
   const [draft, setDraft] = useState(projectTitle);
+  const [previousTitle, setPreviousTitle] = useState(projectTitle);
+  if (previousTitle !== projectTitle) {
+    setPreviousTitle(projectTitle);
+    setDraft(projectTitle);
+  }
   const [saving, setSaving] = useState(false);
   const savingRef = useRef(false);
   const busy = saving || isPreparingPreview;
@@ -39,10 +44,6 @@ export function Topbar({
     try { await onSave(); }
     finally { savingRef.current = false; setSaving(false); }
   };
-  useEffect(() => {
-    setDraft(projectTitle);
-  }, [projectTitle]);
-
   const commit = () => {
     const clean = draft.trim();
     if (clean && clean !== projectTitle) onRenameTitle?.(clean);

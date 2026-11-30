@@ -124,11 +124,11 @@ export function useProject(initial: Project | null, aspectFallback: AspectRatio 
 
   const updateSettings = useCallback((patch: Partial<ProjectSettings>) => {
     setProject((p) => touch({ ...p, settings: { ...p.settings, ...patch } }));
-  }, []);
+  }, [setProject]);
 
   const setTitle = useCallback((title: string) => {
     setProject((p) => touch({ ...p, title, settings: { ...p.settings, projectTitle: title } }));
-  }, []);
+  }, [setProject]);
 
   const setSlides = useCallback(
     (next: Slide[], keepSelection = true) => {
@@ -141,7 +141,7 @@ export function useProject(initial: Project | null, aspectFallback: AspectRatio 
         setSelectedElementId(null);
       }
     },
-    [activeSlideId],
+    [activeSlideId, setProject],
   );
 
   const addSlide = useCallback(() => {

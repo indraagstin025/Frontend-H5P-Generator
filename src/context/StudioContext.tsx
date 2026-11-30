@@ -2,12 +2,12 @@
  * State lintas route: draf tersimpan + proyek yang sedang dibuka.
  * Provider wajib di dalam BrowserRouter (pakai useNavigate).
  */
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from './AuthContext';
+import { useAuth } from './authState';
+import { StudioContext } from './studioState';
 import { useProject } from '../features/studio/hooks/useProject';
-import type { ProjectStore } from '../features/studio/hooks/useProject';
 import { useProjectStore } from '../features/projects/hooks/useProjectStore';
 import { createProject, type Project } from '../features/studio/constants/h5pModel';
 import { hydrateElementMedia, getSlideBg, registerSlideBg } from '../features/studio/utils/mediaRegistry';
@@ -61,19 +61,6 @@ function hydrateProject(p: Project): Project {
     }),
   };
 }
-
-interface StudioContextValue {
-  store: ReturnType<typeof useProjectStore>;
-  state: ProjectStore['state'];
-  actions: ProjectStore['actions'];
-  currentId: string | null;
-  savedLabel: string;
-  openProject: (project: Project, from: string, opts?: { step?: number; saved?: boolean }) => void;
-  adoptProject: (project: Project, opts?: { saved?: boolean }) => void;
-  saveDraft: () => Promise<boolean>;
-}
-
-const StudioContext = createContext<StudioContextValue | null>(null);
 
 export function StudioProvider({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
@@ -284,8 +271,3 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   return <StudioContext.Provider value={value}>{children}</StudioContext.Provider>;
 }
 
-export function useStudio(): StudioContextValue {
-  const ctx = useContext(StudioContext);
-  if (!ctx) throw new Error('useStudio harus dipakai di dalam StudioProvider.');
-  return ctx;
-}

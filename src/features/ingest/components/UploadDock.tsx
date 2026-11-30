@@ -8,7 +8,7 @@ type UploadDockProps = {
 };
 
 export function UploadDock({ onAccepted, onNotice }: UploadDockProps) {
-  const { state, refs, actions } = useUploadSource({ onAccepted, onNotice });
+  const { state, fileInputRef, actions } = useUploadSource({ onAccepted, onNotice });
 
   return (
     <section
@@ -25,7 +25,7 @@ export function UploadDock({ onAccepted, onNotice }: UploadDockProps) {
         <span>Bisa file presentasi atau dokumen, sampai {MAX_UPLOAD_LABEL}</span>
       </div>
       <input
-        ref={refs.fileInputRef}
+        ref={fileInputRef}
         type="file"
         accept=".pptx,.pdf"
         hidden

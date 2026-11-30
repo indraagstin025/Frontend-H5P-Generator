@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { GearIcon } from '@radix-ui/react-icons';
 import { Toast } from '../../../components/UI/Toast';
-import { useStudio } from '../../../context/StudioContext';
+import { useStudio } from '../../../context/studioState';
 import '../../../studio-canva.css';
 import { ExportStep } from '../../exporter/components/ExportStep';
 import { peekPendingFile, takePendingFile } from '../../ingest/api/pendingUpload';
@@ -44,6 +44,11 @@ export function StudioView() {
   const copiedElement = useRef<{ projectId: string; element: SlideElement } | null>(null);
   // Panel kanan aktif: 'elements' atau 'properties'
   const [rightPanel, setRightPanel] = useState<'elements' | 'properties' | 'autoAdvance'>('elements');
+  const [panelElement, setPanelElement] = useState(state.selectedElement);
+  if (panelElement !== state.selectedElement) {
+    setPanelElement(state.selectedElement);
+    if (state.selectedElement) setRightPanel('properties');
+  }
   const [activeSidebar, setActiveSidebar] = useState<'elements' | 'text' | 'image' | 'video' | 'settings' | null>(null);
   // Di layar kecil panel kanan jadi drawer
   const [panelOpen, setPanelOpen] = useState(false);
@@ -81,13 +86,6 @@ export function StudioView() {
   useEffect(() => {
     takePendingFile();
   }, []);
-
-  // Saat elemen dipilih, otomatis buka panel properties
-  useEffect(() => {
-    if (state.selectedElement) {
-      setRightPanel('properties');
-    }
-  }, [state.selectedElement]);
 
   useEffect(() => {
     if (!state.selectedElementId) return;

@@ -36,11 +36,13 @@ const INTERACTION_ITEMS: Array<{ kind: ElementKind; label: string }> = [
 ];
 
 export function ElementPanel({ onAddElement, mode = 'elements', mediaRevision, onAddMedia }: ElementPanelProps) {
-  const [media, setMedia] = useState<AccountMedia[]>([]);
-  const [mediaStatus, setMediaStatus] = useState<'loading' | 'ready' | 'error'>('loading');
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState('');
   const [uploadRevision, setUploadRevision] = useState(0);
+  const mediaKey = `${mode}:${mediaRevision}:${uploadRevision}`;
+  const [mediaState, setMediaState] = useState<{ key: string; items: AccountMedia[]; status: 'ready' | 'error' }>({ key: '', items: [], status: 'ready' });
+  const media = mediaState.key === mediaKey ? mediaState.items : [];
+  const mediaStatus = mediaState.key === mediaKey ? mediaState.status : 'loading';
   const uploadRef = useRef<HTMLInputElement>(null);
   const mediaGridRef = useRef<HTMLDivElement>(null);
   const [mediaGridWidth, setMediaGridWidth] = useState(0);
@@ -57,7 +59,6 @@ export function ElementPanel({ onAddElement, mode = 'elements', mediaRevision, o
     if (mode !== 'image' && mode !== 'video') return;
     let cancelled = false;
     const urls: string[] = [];
-    setMediaStatus('loading');
     void apiFetch<{ data: AccountMedia[] }>('/projects/media').then(async (response) => {
       const token = getAuthToken();
       const items = await Promise.all(response.data.filter((item) => item.kind === mode).map(async (item) => {
@@ -69,11 +70,10 @@ export function ElementPanel({ onAddElement, mode = 'elements', mediaRevision, o
         return { ...item, assetUrl, previewUrl };
       }));
       if (cancelled) { urls.forEach((url) => URL.revokeObjectURL(url)); return; }
-      setMedia(items);
-      setMediaStatus('ready');
-    }).catch(() => { urls.forEach((url) => URL.revokeObjectURL(url)); if (!cancelled) setMediaStatus('error'); });
+      setMediaState({ key: mediaKey, items, status: 'ready' });
+    }).catch(() => { urls.forEach((url) => URL.revokeObjectURL(url)); if (!cancelled) setMediaState({ key: mediaKey, items: [], status: 'error' }); });
     return () => { cancelled = true; urls.forEach((url) => URL.revokeObjectURL(url)); };
-  }, [mode, mediaRevision, uploadRevision]);
+  }, [mode, mediaKey]);
   const uploadMedia = async (files: FileList | null) => {
     if (!files?.length) return;
     setUploading(true);

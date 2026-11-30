@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { apiDownload, apiFetch } from '../../services/api';
 import { formatNetworkError } from '../../services/network';
 import { TemplateCover, type Template } from '../../features/templates/TemplatesHome';
@@ -12,8 +12,14 @@ export function AdminTemplatesPage() {
   const [query, setQuery] = useState('');
   const [dateFrom, setDateFrom] = useState('');
   const [dateTo, setDateTo] = useState('');
-  const load = async () => { const result = await apiFetch<{ data: Template[] }>('/templates/admin'); setItems(result.data); };
-  useEffect(() => { void load().catch((err) => setError(formatNetworkError(err, 'Gagal memuat template.'))).finally(() => setLoading(false)); }, []);
+  const load = useCallback((signal?: AbortSignal) => apiFetch<{ data: Template[] }>('/templates/admin', { signal }).then((result) => {
+    if (!signal?.aborted) setItems(result.data);
+  }), []);
+  useEffect(() => {
+    const controller = new AbortController();
+    void load(controller.signal).catch((err) => { if (!controller.signal.aborted) setError(formatNetworkError(err, 'Gagal memuat template.')); }).finally(() => { if (!controller.signal.aborted) setLoading(false); });
+    return () => controller.abort();
+  }, [load]);
   const action = async (item: Template, remove: boolean) => {
     if (remove && !window.confirm(`Hapus template "${item.title}"?`)) return;
     setBusy(true); setError('');

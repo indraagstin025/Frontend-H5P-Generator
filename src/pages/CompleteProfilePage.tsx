@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { Link, useNavigate } from 'react-router-dom';
 import { EyeClosedIcon, EyeOpenIcon, UploadIcon } from '@radix-ui/react-icons';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/authState';
 import { uploadProfileAvatar } from '../services/authService';
 import { formatNetworkError, isBrowserOffline } from '../services/network';
 import { AvatarCropDialog } from '../components/UI/AvatarCropDialog';
@@ -31,7 +31,7 @@ export function CompleteProfilePage() {
   const [errorMsg, setErrorMsg] = useState('');
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const todayIso = useMemo(() => new Date().toISOString().slice(0, 10), []);
+  const [todayIso] = useState(() => new Date().toISOString().slice(0, 10));
 
   useEffect(() => {
     if (user?.role === 'ADMIN') {

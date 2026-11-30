@@ -7,13 +7,12 @@ export function AvatarCropDialog({ file, onApply, onCancel }: { file: File; onAp
   const dialog = useRef<HTMLDialogElement>(null);
   const image = useRef<HTMLImageElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
-  const [url, setUrl] = useState('');
   const [dimensions, setDimensions] = useState({ width: 0, height: 0 });
   const [zoom, setZoom] = useState(1);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [error, setError] = useState('');
   useEffect(() => { dialog.current?.showModal(); }, []);
-  useEffect(() => { const next = URL.createObjectURL(file); setUrl(next); return () => URL.revokeObjectURL(next); }, [file]);
+  useEffect(() => { const next = URL.createObjectURL(file); if (image.current) image.current.src = next; return () => URL.revokeObjectURL(next); }, [file]);
   const scale = dimensions.width && dimensions.height ? Math.max(SIZE / dimensions.width, SIZE / dimensions.height) * zoom : 1;
   const width = dimensions.width * scale;
   const height = dimensions.height * scale;
@@ -40,7 +39,7 @@ export function AvatarCropDialog({ file, onApply, onCancel }: { file: File; onAp
   return <dialog ref={dialog} className="avatar-crop" aria-labelledby="avatar-crop-title" onCancel={(event) => { event.preventDefault(); onCancel(); }}>
     <header><h2 id="avatar-crop-title">Edit Foto Profil</h2><button type="button" onClick={onCancel} aria-label="Tutup">×</button></header>
     <div className="avatar-crop-stage"><div className="avatar-crop-frame" onPointerDown={(event) => { event.currentTarget.setPointerCapture(event.pointerId); drag.current = { x: event.clientX, y: event.clientY, left: x, top: y }; }} onPointerMove={move} onPointerUp={() => { drag.current = null; }} onPointerCancel={() => { drag.current = null; }}>
-      {url && <img ref={image} src={url} alt="" draggable={false} onLoad={(event) => setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} onError={() => setError('Foto tidak dapat dibuka.')} style={{ width, height, left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }} />}
+      <img ref={image} alt="" draggable={false} onLoad={(event) => setDimensions({ width: event.currentTarget.naturalWidth, height: event.currentTarget.naturalHeight })} onError={() => setError('Foto tidak dapat dibuka.')} style={{ width, height, left: `calc(50% + ${x}px)`, top: `calc(50% + ${y}px)` }} />
       <div className="avatar-crop-circle" />
     </div></div>
     <p>Geser foto untuk menyesuaikan bagian yang terlihat.</p>

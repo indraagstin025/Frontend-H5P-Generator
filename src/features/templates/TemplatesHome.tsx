@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { apiDownload, apiFetch } from '../../services/api';
 import { apiUpload } from '../../services/apiUpload';
 import { formatNetworkError } from '../../services/network';
@@ -40,12 +40,19 @@ function releaseProject(project: Project) {
 }
 
 export function TemplatesHome({ onOpen, onNotice, mine = false }: { onOpen: (project: Project, from: string, options?: { step?: number; saved?: boolean }) => void; onNotice: (message: string) => void; mine?: boolean }) {
-  const [items, setItems] = useState<Template[]>([]);
+  const [loadedTemplates, setLoadedTemplates] = useState<{ mine: boolean; items: Template[] }>({ mine, items: [] });
+  const items = loadedTemplates.mine === mine ? loadedTemplates.items : [];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const input = useRef<HTMLInputElement>(null);
-  const load = async () => { const result = await apiFetch<{ data: Template[] }>(mine ? '/templates/mine' : '/templates'); setItems(result.data); };
-  useEffect(() => { setItems([]); void load().catch((err) => setError(formatNetworkError(err, 'Gagal memuat template.'))); }, [mine]);
+  const load = useCallback((signal?: AbortSignal) => apiFetch<{ data: Template[] }>(mine ? '/templates/mine' : '/templates', { signal }).then((result) => {
+    if (!signal?.aborted) setLoadedTemplates({ mine, items: result.data });
+  }), [mine]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void load(controller.signal).catch((err) => { if (!controller.signal.aborted) setError(formatNetworkError(err, 'Gagal memuat template.')); });
+    return () => controller.abort();
+  }, [load]);
   const upload = async (file?: File) => {
     if (!file) return;
     setBusy(true); setError('');
@@ -64,7 +71,7 @@ export function TemplatesHome({ onOpen, onNotice, mine = false }: { onOpen: (pro
     catch (err) { setError(formatNetworkError(err, 'Gagal menghapus template.')); }
     finally { setBusy(false); }
   };
-  const useTemplate = async (item: Template) => {
+  const openTemplate = async (item: Template) => {
     setBusy(true); setError('');
     try {
       const { blob } = await apiDownload(`/templates/${item.id}/file`, { method: 'GET' });
@@ -93,7 +100,7 @@ export function TemplatesHome({ onOpen, onNotice, mine = false }: { onOpen: (pro
       <TemplateCover item={item} />
       <div className="materials-recent-body"><h3 className="materials-recent-title">{item.title}</h3><p>Oleh {item.author}</p><p>{item.fileName.toLowerCase().endsWith('.h5p') ? 'H5P' : 'PPTX'}</p>
         {mine && <p>{item.approved ? 'Disetujui' : 'Menunggu persetujuan'}</p>}
-        <div><span>{new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span><button className="secondary-button" disabled={busy} type="button" onClick={() => void useTemplate(item)}>Gunakan template</button>{mine && <button className="secondary-button" disabled={busy} type="button" onClick={() => void remove(item)}>Hapus</button>}</div>
+        <div><span>{new Date(item.createdAt).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })}</span><button className="secondary-button" disabled={busy} type="button" onClick={() => void openTemplate(item)}>Gunakan template</button>{mine && <button className="secondary-button" disabled={busy} type="button" onClick={() => void remove(item)}>Hapus</button>}</div>
       </div>
     </article>)}</div>
   </section>;
