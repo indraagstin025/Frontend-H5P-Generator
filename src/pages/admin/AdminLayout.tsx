@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
-import { ExitIcon, GearIcon, PersonIcon, PlusIcon } from '@radix-ui/react-icons';
+import { ExitIcon, GearIcon, PersonIcon, PlusIcon, ViewGridIcon } from '@radix-ui/react-icons';
 import { useAuth } from '../../context/AuthContext';
 import { API_BASE_URL } from '../../config/env';
 import { FloatingShapes } from '../../components/UI/FloatingShapes';
@@ -56,6 +56,7 @@ export function AdminLayout() {
           <NavLink to="/admin/users" end>
             <PersonIcon aria-hidden="true" /> Kelola pengguna
           </NavLink>
+          <NavLink to="/admin/templates"><ViewGridIcon aria-hidden="true" /> Kelola Template</NavLink>
           <NavLink to="/admin/users/new" className="admin-add-user">
             <PlusIcon aria-hidden="true" /> Tambah User
           </NavLink>

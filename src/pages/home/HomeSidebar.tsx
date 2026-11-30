@@ -1,4 +1,4 @@
-import { DashboardIcon, ExitIcon, GearIcon, LayersIcon, PersonIcon } from '@radix-ui/react-icons';
+import { BookmarkIcon, DashboardIcon, ExitIcon, FileTextIcon, GearIcon, PersonIcon, ViewGridIcon } from '@radix-ui/react-icons';
 import { useEffect, useRef, useState } from 'react';
 import { FloatingShapes } from '../../components/UI/FloatingShapes';
 
@@ -7,10 +7,12 @@ interface HomeSidebarProps {
   userEmail?: string;
   avatarUrl?: string | null;
   userRole?: 'USER' | 'ADMIN';
-  activeNav: 'dashboard' | 'materi';
+  activeNav: 'dashboard' | 'materi' | 'template' | 'template-saya';
   itemCount: number;
   onNavigateDashboard: () => void;
   onNavigateMateri: () => void;
+  onNavigateTemplate: () => void;
+  onNavigateMyTemplates: () => void;
   onNavigateAdmin?: () => void;
   onLogout: () => void;
   onSettings: () => void;
@@ -25,6 +27,8 @@ export function HomeSidebar({
   itemCount,
   onNavigateDashboard,
   onNavigateMateri,
+  onNavigateTemplate,
+  onNavigateMyTemplates,
   onNavigateAdmin,
   onLogout,
   onSettings,
@@ -87,12 +91,19 @@ export function HomeSidebar({
           onClick={onNavigateMateri}
         >
           <div className="db-nav-btn-inner">
-            <LayersIcon />
+            <FileTextIcon />
             <span>Materi Saya</span>
           </div>
           <span className="db-nav-badge">{itemCount}</span>
         </button>
 
+        <button type="button" className={`db-nav-btn ${activeNav === 'template' ? 'active' : ''}`} aria-current={activeNav === 'template' ? 'page' : undefined} onClick={onNavigateTemplate}>
+          <div className="db-nav-btn-inner"><ViewGridIcon /><span>Template</span></div>
+        </button>
+
+        <button type="button" className={`db-nav-btn ${activeNav === 'template-saya' ? 'active' : ''}`} aria-current={activeNav === 'template-saya' ? 'page' : undefined} onClick={onNavigateMyTemplates}>
+          <div className="db-nav-btn-inner"><BookmarkIcon /><span>Template Saya</span></div>
+        </button>
         {onNavigateAdmin && (
           <button type="button" className="db-nav-btn" onClick={onNavigateAdmin}>
             <div className="db-nav-btn-inner">

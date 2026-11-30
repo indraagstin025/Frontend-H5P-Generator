@@ -334,7 +334,7 @@ export async function persistImportedH5pProject(parsed: Project): Promise<Projec
   for (const slide of parsed.slides) {
     let backgroundUrl = slide.backgroundUrl;
     if (backgroundUrl && backgroundUrl.startsWith('blob:')) {
-      const bgFile = await blobToFile(backgroundUrl, `slide-${slide.order}.png`);
+      const bgFile = await blobToFile(backgroundUrl, `slide-${slide.order}`);
       if (bgFile) {
         const uploadedBg = await uploadProjectMediaAsset(projectId, bgFile);
         backgroundUrl = uploadedBg.assetUrl;

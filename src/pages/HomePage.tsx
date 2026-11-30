@@ -15,6 +15,7 @@ import { HomeSidebar } from './home/HomeSidebar';
 import { HomeTopbar } from './home/HomeTopbar';
 import { HomeMobileNav } from './home/HomeMobileNav';
 import { ProfileSettings } from './home/ProfileSettings';
+import { TemplatesHome } from '../features/templates/TemplatesHome';
 import type { Project } from '../features/studio/constants/h5pModel';
 
 const NOTICE_TIMEOUT_MS = 2600;
@@ -32,8 +33,8 @@ export function HomePage() {
   const [newNonce, setNewNonce] = useState(0);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  const tab = pathname === '/materi' ? 'materi' : 'dashboard';
-  const activeNav = tab === 'materi' ? 'materi' : 'dashboard';
+  const tab = pathname === '/materi' ? 'materi' : pathname === '/template' ? 'template' : pathname === '/template-saya' ? 'template-saya' : 'dashboard';
+  const activeNav = tab;
 
   const openStudioInNewTab = (project: Project) => {
     const query = new URLSearchParams({ project: project.id, from: pathname });
@@ -74,6 +75,8 @@ export function HomePage() {
           itemCount={store.items.length}
           onNavigateDashboard={() => navigate('/dashboard')}
           onNavigateMateri={() => navigate('/materi')}
+          onNavigateTemplate={() => navigate('/template')}
+          onNavigateMyTemplates={() => navigate('/template-saya')}
           onNavigateAdmin={user?.role === 'ADMIN' ? () => navigate('/admin/users') : undefined}
           onLogout={logout}
           onSettings={() => setShowProfileSettings(true)}
@@ -92,6 +95,8 @@ export function HomePage() {
             onOpenNewModal={openNewModal}
             onNavigateDashboard={() => navigate('/dashboard')}
             onNavigateMateri={() => navigate('/materi')}
+            onNavigateTemplate={() => navigate('/template')}
+            onNavigateMyTemplates={() => navigate('/template-saya')}
             onNavigateAdmin={user?.role === 'ADMIN' ? () => navigate('/admin/users') : undefined}
             onSettings={() => setShowProfileSettings(true)}
             onLogout={logout}
@@ -108,6 +113,8 @@ export function HomePage() {
                 onQueryChange={setQuery}
                 searchInputRef={searchInputRef}
               />
+            ) : tab === 'template' || tab === 'template-saya' ? (
+              <TemplatesHome onOpen={openProject} onNotice={showNotice} mine={tab === 'template-saya'} />
             ) : (
               <ProjectsHome
                 items={store.items}

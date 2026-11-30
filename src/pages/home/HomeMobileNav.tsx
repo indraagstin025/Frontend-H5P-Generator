@@ -1,12 +1,14 @@
-import { DashboardIcon, ExitIcon, GearIcon, LayersIcon, PersonIcon, PlusIcon } from '@radix-ui/react-icons';
+import { BookmarkIcon, DashboardIcon, ExitIcon, FileTextIcon, GearIcon, PersonIcon, PlusIcon, ViewGridIcon } from '@radix-ui/react-icons';
 import { FloatingShapes } from '../../components/UI/FloatingShapes';
 
 interface HomeMobileNavProps {
-  activeNav: 'dashboard' | 'materi';
+  activeNav: 'dashboard' | 'materi' | 'template' | 'template-saya';
   itemCount: number;
   onOpenNewModal: () => void;
   onNavigateDashboard: () => void;
   onNavigateMateri: () => void;
+  onNavigateTemplate: () => void;
+  onNavigateMyTemplates: () => void;
   onNavigateAdmin?: () => void;
   onSettings: () => void;
   onLogout: () => void;
@@ -18,6 +20,8 @@ export function HomeMobileNav({
   onOpenNewModal,
   onNavigateDashboard,
   onNavigateMateri,
+  onNavigateTemplate,
+  onNavigateMyTemplates,
   onNavigateAdmin,
   onSettings,
   onLogout,
@@ -40,9 +44,11 @@ export function HomeMobileNav({
         aria-current={activeNav === 'materi' ? 'page' : undefined}
         onClick={onNavigateMateri}
       >
-        <LayersIcon />
+        <FileTextIcon />
         <span>Materi Saya ({itemCount})</span>
       </button>
+      <button type="button" className={`db-nav-btn ${activeNav === 'template' ? 'active' : ''}`} aria-current={activeNav === 'template' ? 'page' : undefined} onClick={onNavigateTemplate}><ViewGridIcon /><span>Template</span></button>
+      <button type="button" className={`db-nav-btn ${activeNav === 'template-saya' ? 'active' : ''}`} aria-current={activeNav === 'template-saya' ? 'page' : undefined} onClick={onNavigateMyTemplates}><BookmarkIcon /><span>Template Saya</span></button>
       <button type="button" className="db-nav-btn" onClick={onOpenNewModal}>
         <PlusIcon />
         <span>Buat materi</span>

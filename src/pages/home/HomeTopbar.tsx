@@ -1,6 +1,6 @@
 interface HomeTopbarProps {
   displayName: string;
-  tab: 'dashboard' | 'materi';
+  tab: 'dashboard' | 'materi' | 'template' | 'template-saya';
 }
 
 export function HomeTopbar({
@@ -11,11 +11,11 @@ export function HomeTopbar({
     <header className="db-topbar">
       <div className="db-topbar-title">
         {tab === 'dashboard' && <span className="db-intro-eyebrow">Ruang untuk ide Anda</span>}
-        <h1>{tab === 'dashboard' ? (displayName ? `Selamat datang, ${displayName}.` : 'Selamat datang.') : 'Materi Pembelajaran Saya'}</h1>
+        <h1>{tab === 'dashboard' ? (displayName ? `Selamat datang, ${displayName}.` : 'Selamat datang.') : tab === 'template' ? 'Template bersama' : tab === 'template-saya' ? 'Template Saya' : 'Materi Pembelajaran Saya'}</h1>
         <p>
           {tab === 'dashboard'
             ? 'Buat materi baru atau lanjutkan materi yang sudah Anda kerjakan.'
-            : 'Kelola, cari materi tersimpan, gandakan, atau buka kembali berkas .h5p'}
+            : tab === 'template' ? 'Temukan dan bagikan template pembelajaran dengan pengguna lain.' : tab === 'template-saya' ? 'Lihat template yang Anda unggah.' : 'Kelola, cari materi tersimpan, gandakan, atau buka kembali berkas .h5p'}
         </p>
       </div>
 
