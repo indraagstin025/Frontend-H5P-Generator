@@ -28,9 +28,11 @@
 }
 
 .db-brand-logo {
-  width: 68px;
-  height: 60px;
-  object-fit: contain;
+  position: relative;
+  display: block;
+  width: 54px;
+  height: 46px;
+  overflow: hidden;
   padding: 0;
   flex: none;
 }

@@ -147,7 +147,7 @@ export function Dashboard({ items, onOpen, onGoMaterials, onCreate, query = '', 
           </div>
           <h2>Mulai materi<br /><span>pembelajaran Anda.</span></h2>
           <p>
-            Unggah PPTX atau PDF, atau mulai dari slide kosong. Tambahkan kuis di Studio,
+            Unggah PPTX, PDF, atau mulai dari slide kosong. Tambahkan kuis di Studio,
             lalu unduh paket H5P untuk LMS Anda.
           </p>
           <div className="db-hero-actions">

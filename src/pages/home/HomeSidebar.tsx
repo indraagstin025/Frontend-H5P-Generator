@@ -61,7 +61,9 @@ export function HomeSidebar({
     <aside className="db-sidebar floating-shapes-host" aria-label="Navigasi utama">
       <FloatingShapes />
       <div className="db-brand">
-        <img src="/landing-logo.png" alt="H5P Generator" className="db-brand-logo" width={68} height={60} />
+        <svg className="db-brand-logo" viewBox="150 75 315 260" role="img" aria-label="H5P Generator">
+          <image href="/landing-logo.png" width="640" height="400" />
+        </svg>
         <div className="db-brand-text">
           <span className="db-brand-title">H5P Generator</span>
           <div className="db-brand-sub">
